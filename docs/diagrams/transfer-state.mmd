@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> Queued
+    Queued --> Running
+    Running --> Paused
+    Paused --> Queued
+    Running --> RetryWait
+    RetryWait --> Queued
+    Running --> Verifying
+    Verifying --> Committing
+    Committing --> Completed
+    Running --> Interrupted
+    Interrupted --> Queued
+    Running --> Cancelled
+    Verifying --> Failed
+    Committing --> Recovery
+    Failed --> Queued

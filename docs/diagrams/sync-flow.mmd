@@ -1,0 +1,8 @@
+flowchart TD
+ A[Scan both sides] --> B[Apply exclusions]
+ B --> C[Compare baseline]
+ C --> D[Preview and resolve conflicts]
+ D --> E[Revalidate]
+ E -->|Changed| D
+ E -->|Valid| F[Transfer and verify]
+ F --> G[Update successful baseline]
