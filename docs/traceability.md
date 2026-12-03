@@ -83,11 +83,11 @@ PoCは要件の実現性検証であり、v0.0では要件を完了扱いにし�
 | PoCタスク | 関連要件 | 関連ADR | 状態 |
 |---|---|---|---|
 | TASK-M00-000 | REQ-DEV-002 | 0001, 0006 | 完了（レビュー待ち、docs/poc/TASK-M00-000.md） |
-| TASK-M00-001/002 | REQ-ENV-001, REQ-OS-001 | 0002 | 未着手 |
-| TASK-M00-003 | REQ-FS-001, REQ-PERF-003/008 | 0002 | 未着手 |
-| TASK-M00-004 | REQ-TR-001, REQ-PERF-007 | 0010 | 未着手 |
-| TASK-M00-005/006 | REQ-FS-003 | 0002 | 未着手 |
-| TASK-M00-007 | REQ-ENV-002, REQ-UI-003 | 0002 | 未着手 |
+| TASK-M00-001/002 | REQ-ENV-001, REQ-OS-001 | 0002 | 001 合格（docs/poc/TASK-M00-001.md）、002 Linux（WSLg）起動合格・絞り込み median 3.5ms / p95 6.0ms（IME・D&D・装飾は環境制約で未確認）、macOS ARM64 起動合格（詳細未記録）、002 合格（docs/poc/TASK-M00-002.md） |
+| TASK-M00-003 | REQ-FS-001, REQ-PERF-003/008 | 0002 | 合格（Windows x64、UI 最大遅延 20ms、絞り込み median 2.3ms / p95 11.8ms、メモリ 39.6MB、docs/poc/TASK-M00-003.md） |
+| TASK-M00-004 | REQ-TR-001, REQ-PERF-007 | 0010 | 合格（Windows x64、UI 最大遅延 49ms、docs/poc/TASK-M00-004.md） |
+| TASK-M00-005/006 | REQ-FS-003 | 0002 | 合格（見積もり）。取り込み・読み取りは GPUI で動作、Windows の持ち出し D&D とファイル書き込みは未対応で独自実装見積もり済み、方式は未決定（docs/poc/TASK-M00-005-006.md、open-issues.md） |
+| TASK-M00-007 | REQ-ENV-002, REQ-UI-003 | 0002 | Windows 合格（Microsoft IME、全10項目 OK、docs/poc/TASK-M00-007.md）、他OSは M00-002 で記録 |
 | TASK-M00-008 | REQ-ENV-003 | 0003 | 未着手 |
 | TASK-M00-009 | REQ-ENV2-001, REQ-SEC-002 | 0003 | 未着手 |
 | TASK-M00-010 | REQ-ENV2-001/002, REQ-SEC-002 | 0003 | 未着手 |

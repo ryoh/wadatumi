@@ -10,7 +10,19 @@ all-features = true
 unmaintained = "all"
 unsound = "all"
 yanked = "deny"
-ignore = []
+# Unmaintained crates pulled in transitively by gpui-kit =0.12.0 with no safe
+# upgrade available on our side. Approved 2026-12-03; re-check on every
+# gpui-kit update and remove entries that no longer apply.
+ignore = [
+    { id = "RUSTSEC-2024-0384", reason = "instant: transitive via gpui-base/gpui-component (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2024-0436", reason = "paste: transitive via gpui-component (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2025-0134", reason = "rustls-pemfile: transitive via gpui-kit-assets (gpui-pre-reqwest), no upgrade available" },
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser: transitive via gpui-pre/cosmic-text (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant: transitive via zbus 5 on Linux (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names: transitive via zbus 5 on Linux (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: transitive via zbus 5 on Linux (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono: transitive via gpui-pre (gpui-kit), no upgrade available; not used by our own code (use jiff)" },
+]
 
 [licenses]
 # Permissive licenses only. Exceptions are approved individually (ADR 0006).
@@ -23,12 +35,22 @@ allow = [
     "ISC",
     "Zlib",
     "Unicode-3.0",
+    # Approved 2026-12-03 (gpui-kit dependency review).
+    "0BSD",
+    "BSL-1.0",
+    "CC0-1.0",
 ]
 confidence-threshold = 0.93
 # The allow list is policy, not a record of current use; do not warn about
 # licenses that no dependency uses yet.
 unused-allowed-license = "allow"
-exceptions = []
+# MPL-2.0 (file-level copyleft) is allowed only for these crates, used
+# unmodified; approved 2026-12-03 (gpui-kit dependency review).
+exceptions = [
+    { crate = "cbindgen", allow = ["MPL-2.0"] },
+    { crate = "dwrote", allow = ["MPL-2.0"] },
+    { crate = "option-ext", allow = ["MPL-2.0"] },
+]
 
 [licenses.private]
 ignore = true
@@ -44,6 +66,8 @@ deny = [
     { crate = "wadatumi-protocols", wrappers = ["wadatumi-app"] },
     { crate = "wadatumi-infrastructure", wrappers = ["wadatumi-app"] },
     { crate = "wadatumi-core", wrappers = ["wadatumi-app", "wadatumi-protocols", "wadatumi-infrastructure"] },
+    # The GUI stack may only be used by the app crate (ADR 0001, ADR 0002).
+    { crate = "gpui-kit", wrappers = ["wadatumi-app"] },
 ]
 
 [sources]

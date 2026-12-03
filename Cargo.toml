@@ -20,6 +20,38 @@ wadatumi-core = { path = "crates/core" }
 wadatumi-protocols = { path = "crates/protocols" }
 wadatumi-infrastructure = { path = "crates/infrastructure" }
 
+# GUI (ADR 0002). Exact pin: gpui-kit pins a GPUI snapshot (gpui-pre =0.3.15)
+# and releases break APIs frequently; updates require user approval.
+# Web features (web-threads) are left out; only native desktop is targeted.
+gpui-kit = { version = "=0.12.0", default-features = false, features = ["gpui-pre", "component", "assets", "x11"] }
+
+# Async runtime (ADR 0010). Already in the graph via gpui-kit-assets; only the
+# features we use are enabled. Must not be used by wadatumi-core.
+tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "sync", "time"] }
+
+# Optimize the GUI stack in dev builds, as recommended by gpui-kit, so that
+# debug builds stay usable for UI responsiveness checks.
+[profile.dev.package.gpui-pre]
+opt-level = 3
+
+[profile.dev.package.gpui-pre-platform]
+opt-level = 3
+
+[profile.dev.package.gpui-component]
+opt-level = 3
+
+[profile.dev.package.gpui-kit]
+opt-level = 3
+
+[profile.dev.package.gpui-kit-assets]
+opt-level = 3
+
+[profile.dev.package.taffy]
+opt-level = 3
+
+[profile.dev.package.ttf-parser]
+opt-level = 3
+
 [workspace.lints.rust]
 unsafe_code = "deny"
 missing_debug_implementations = "warn"

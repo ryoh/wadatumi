@@ -10,6 +10,11 @@
 .env.*
 !.env.example
 
+# Local mise overrides (may contain secrets such as GITHUB_PERSONAL_ACCESS_TOKEN)
+mise.local.toml
+mise.*.local.toml
+.mise.local.toml
+
 # Credentials and private keys
 *.pem
 *.key

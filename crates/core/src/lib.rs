@@ -4,6 +4,9 @@
 //! independent of the GUI, protocol implementations and OS adapters; those
 //! depend on this crate, never the other way around (see ADR 0001).
 
+pub mod job;
+pub mod listing;
+
 /// Name of the application, shared by all layers.
 pub const APP_NAME: &str = "wadatumi";
 
