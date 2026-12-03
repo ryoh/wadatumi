@@ -26,6 +26,7 @@ use wadatumi_core::job::{CancellationFlag, JobOutcome, Progress};
 use wadatumi_core::listing::Listing;
 
 use crate::file_table::FileTableDelegate;
+use crate::os_integration::OsIntegrationPanel;
 use crate::runtime::{run_blocking, spawn_dummy_job};
 use crate::sample_data::generate_entries;
 
@@ -55,6 +56,8 @@ pub struct RootView {
     /// Multi-line input used to check IME composition at different caret
     /// positions (TASK-M00-007).
     notes: Entity<TextareaState>,
+    /// Drag-and-drop and clipboard probe (TASK-M00-005/006).
+    os_panel: Entity<OsIntegrationPanel>,
     table: Entity<TableState<FileTableDelegate>>,
     job_state: JobState,
     progress: Option<Progress>,
@@ -72,9 +75,10 @@ impl RootView {
         let filter = cx.new(|cx| InputState::new(window, cx).placeholder("Filter by name"));
         let notes = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .rows(8)
+                .rows(5)
                 .placeholder("IME test: type Japanese on several lines")
         });
+        let os_panel = cx.new(|_| OsIntegrationPanel::new(runtime.clone()));
         let delegate = FileTableDelegate::new(runtime.clone());
         let table = cx.new(|cx| TableState::new(delegate, window, cx));
 
@@ -99,6 +103,7 @@ impl RootView {
             runtime,
             filter,
             notes,
+            os_panel,
             table,
             job_state: JobState::Idle,
             progress: None,
@@ -357,7 +362,8 @@ impl Render for RootView {
                             .child(Label::new(committed_text_summary(
                                 "Filter",
                                 &self.filter.read(cx).value(),
-                            ))),
+                            )))
+                            .child(self.os_panel.clone()),
                     ),
             )
     }

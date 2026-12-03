@@ -13,6 +13,7 @@
 
 mod file_table;
 mod metrics;
+mod os_integration;
 mod runtime;
 mod sample_data;
 mod view;
