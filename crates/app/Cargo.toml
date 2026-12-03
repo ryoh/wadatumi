@@ -17,6 +17,7 @@ wadatumi-core.workspace = true
 wadatumi-protocols.workspace = true
 wadatumi-infrastructure.workspace = true
 gpui-kit.workspace = true
+tokio.workspace = true
 
 [lints]
 workspace = true

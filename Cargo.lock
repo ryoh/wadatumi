@@ -7164,6 +7164,7 @@ name = "wadatumi-app"
 version = "0.0.0"
 dependencies = [
  "gpui-kit",
+ "tokio",
  "wadatumi-core",
  "wadatumi-infrastructure",
  "wadatumi-protocols",

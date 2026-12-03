@@ -25,6 +25,10 @@ wadatumi-infrastructure = { path = "crates/infrastructure" }
 # Web features (web-threads) are left out; only native desktop is targeted.
 gpui-kit = { version = "=0.12.0", default-features = false, features = ["gpui-pre", "component", "assets", "x11"] }
 
+# Async runtime (ADR 0010). Already in the graph via gpui-kit-assets; only the
+# features we use are enabled. Must not be used by wadatumi-core.
+tokio = { version = "1.54.1", default-features = false, features = ["rt-multi-thread", "sync", "time"] }
+
 # Optimize the GUI stack in dev builds, as recommended by gpui-kit, so that
 # debug builds stay usable for UI responsiveness checks.
 [profile.dev.package.gpui-pre]
