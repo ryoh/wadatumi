@@ -3,3 +3,6 @@
 [tools]
 cargo-deny = "0.22.2"
 cargo-audit = "0.23.0"
+
+# Secrets (e.g. GITHUB_PERSONAL_ACCESS_TOKEN) belong in mise.local.toml,
+# which is git-ignored. Never put secrets in this file.
