@@ -1,0 +1,44 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Claude Code local settings
+/.claude/settings.local.json
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Credentials and private keys
+*.pem
+*.key
+*.pfx
+*.p12
+/secrets/
+/credentials/
+/vault/
+
+# Local application data
+/local-data/
+/portable-data/
+/test-data/private/
+/test-config/local/
+
+# Databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+*.tmp
+*.part
+/logs/
+/tmp/
+
+# OS-specific
+.DS_Store
+Thumbs.db
