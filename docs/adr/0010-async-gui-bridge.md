@@ -1,6 +1,6 @@
 # ADR 0010: GPUI と Tokio の連携方式
 
-状態：提案（TASK-M00-004 で検証中、Windows 実機の測定後に確定）。
+状態：採用（2026-12-03、TASK-M00-004 で Windows x64 実機合格。実行中の UI 最大遅延 49ms、キャンセル即時）。
 
 背景：転送・ハッシュ計算などの長時間処理を UI から隔離し、UI 応答 100ms 以内（REQ-PERF-007）、進捗通知、キャンセル（REQ-TR-001）を満たす必要がある。core は非同期ランタイムに依存してはならない（ADR 0001）。
 
@@ -21,4 +21,4 @@
 - 使用元が多いため、cargo-deny の `wrappers` で「core が tokio を使わない」を強制できない。core の `[dependencies]` に外部 crate がないことをレビューで確認する。
 - GUI スタックに HTTP クライアント（reqwest / hyper）が含まれる。無断外部通信なし（REQ-REL-003）を段階Eまでに通信監視で確認する。
 
-検証証跡：docs/poc/TASK-M00-004.md（Windows 実機の測定後に確定）。
+検証証跡：docs/poc/TASK-M00-004.md。macOS / Linux での再確認は TASK-M00-002 で行う。
