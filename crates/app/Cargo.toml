@@ -1,0 +1,21 @@
+[package]
+name = "wadatumi-app"
+description = "GUI entry point: startup, screen state and dependency injection."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "wadatumi"
+path = "src/main.rs"
+
+[dependencies]
+wadatumi-core.workspace = true
+wadatumi-protocols.workspace = true
+wadatumi-infrastructure.workspace = true
+
+[lints]
+workspace = true

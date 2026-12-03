@@ -1,0 +1,53 @@
+# cargo-deny configuration (license, advisory, ban and source policy).
+# See ADR 0006. Changes to the allow lists require user approval.
+
+[graph]
+all-features = true
+
+[advisories]
+# Vulnerabilities are always errors; unmaintained and unsound crates are
+# reported for the whole dependency graph.
+unmaintained = "all"
+unsound = "all"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Permissive licenses only. Exceptions are approved individually (ADR 0006).
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.93
+# The allow list is policy, not a record of current use; do not warn about
+# licenses that no dependency uses yet.
+unused-allowed-license = "allow"
+exceptions = []
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+# Enforce the crate dependency direction of ADR 0001:
+# app -> {core, protocols, infrastructure}; protocols/infrastructure -> core.
+# wadatumi-app is a binary-only package, so nothing can depend on it.
+deny = [
+    { crate = "wadatumi-protocols", wrappers = ["wadatumi-app"] },
+    { crate = "wadatumi-infrastructure", wrappers = ["wadatumi-app"] },
+    { crate = "wadatumi-core", wrappers = ["wadatumi-app", "wadatumi-protocols", "wadatumi-infrastructure"] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

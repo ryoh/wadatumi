@@ -1,0 +1,5 @@
+# Pinned Rust toolchain (see docs/development-guide.md and ADR 0001).
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

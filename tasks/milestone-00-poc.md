@@ -5,7 +5,7 @@
 実施順はGUI可否を最優先で判断するため A→B→C→D→E。段階B完了時にGPUI継続可否の中間判断を受ける。
 
 ## A 基盤
-- [ ] TASK-M00-000: ワークスペース骨格（app/core/protocols/infrastructure）、rust-toolchain.toml、mise（補助ツール）、deny.toml / 合格: 依存方向が規定どおり、fmt・Clippy・test・deny・audit成功
+- [x] TASK-M00-000: ワークスペース骨格（app/core/protocols/infrastructure）、rust-toolchain.toml、mise（補助ツール）、deny.toml / 合格: 依存方向が規定どおり、fmt・Clippy・test・deny・audit成功
 
 ## B GUI（Windows実機を主、macOS/Linuxは確認）
 - [ ] TASK-M00-001: Windows x64 GPUI Kit起動 / 合格: 実機起動、版・ビルド時間・サイズ記録
