@@ -9,7 +9,7 @@
 
 ## B GUI（Windows実機を主、macOS/Linuxは確認）
 - [x] TASK-M00-001: Windows x64 GPUI Kit起動 / 合格: 実機起動、版・ビルド時間・サイズ記録
-- [ ] TASK-M00-002: macOS ARM64/Linux x64起動 / 合格: 各OS起動（macOS実機がない場合は要相談）
+- [x] TASK-M00-002: macOS ARM64/Linux x64起動 / 合格: 各OS起動（macOS実機がない場合は要相談）
 - [x] TASK-M00-004: GPUI/Tokio連携 / 合格: 長時間ダミー処理中もUI応答100ms以内、bounded channel進捗、キャンセル伝播
 - [x] TASK-M00-003: 10万件一覧 / 合格: 滑らかなスクロール、絞り込み500ms以内（中央値・p95）、メモリ記録
 - [x] TASK-M00-007: 日本語IME / 合格: 変換・確定・候補位置が正常（Windows必須、他OS記録）
