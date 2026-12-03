@@ -87,7 +87,7 @@ PoCは要件の実現性検証であり、v0.0では要件を完了扱いにし�
 | TASK-M00-003 | REQ-FS-001, REQ-PERF-003/008 | 0002 | 合格（Windows x64、UI 最大遅延 20ms、絞り込み median 2.3ms / p95 11.8ms、メモリ 39.6MB、docs/poc/TASK-M00-003.md） |
 | TASK-M00-004 | REQ-TR-001, REQ-PERF-007 | 0010 | 合格（Windows x64、UI 最大遅延 49ms、docs/poc/TASK-M00-004.md） |
 | TASK-M00-005/006 | REQ-FS-003 | 0002 | 未着手 |
-| TASK-M00-007 | REQ-ENV-002, REQ-UI-003 | 0002 | 実装済み・自動テスト成功、Windows 実機確認待ち（docs/poc/TASK-M00-007.md） |
+| TASK-M00-007 | REQ-ENV-002, REQ-UI-003 | 0002 | Windows 合格（Microsoft IME、全10項目 OK、docs/poc/TASK-M00-007.md）、他OSは M00-002 で記録 |
 | TASK-M00-008 | REQ-ENV-003 | 0003 | 未着手 |
 | TASK-M00-009 | REQ-ENV2-001, REQ-SEC-002 | 0003 | 未着手 |
 | TASK-M00-010 | REQ-ENV2-001/002, REQ-SEC-002 | 0003 | 未着手 |
