@@ -8,7 +8,7 @@
 - [x] TASK-M00-000: ワークスペース骨格（app/core/protocols/infrastructure）、rust-toolchain.toml、mise（補助ツール）、deny.toml / 合格: 依存方向が規定どおり、fmt・Clippy・test・deny・audit成功
 
 ## B GUI（Windows実機を主、macOS/Linuxは確認）
-- [ ] TASK-M00-001: Windows x64 GPUI Kit起動 / 合格: 実機起動、版・ビルド時間・サイズ記録
+- [x] TASK-M00-001: Windows x64 GPUI Kit起動 / 合格: 実機起動、版・ビルド時間・サイズ記録
 - [ ] TASK-M00-002: macOS ARM64/Linux x64起動 / 合格: 各OS起動（macOS実機がない場合は要相談）
 - [ ] TASK-M00-004: GPUI/Tokio連携 / 合格: 長時間ダミー処理中もUI応答100ms以内、bounded channel進捗、キャンセル伝播
 - [ ] TASK-M00-003: 10万件一覧 / 合格: 滑らかなスクロール、絞り込み500ms以内（中央値・p95）、メモリ記録
