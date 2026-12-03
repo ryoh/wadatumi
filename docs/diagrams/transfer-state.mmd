@@ -1,16 +1,32 @@
 stateDiagram-v2
     [*] --> Queued
     Queued --> Running
+    Queued --> Cancelled
     Running --> Paused
     Paused --> Queued
+    Paused --> Cancelled
     Running --> RetryWait
     RetryWait --> Queued
-    Running --> Verifying
-    Verifying --> Committing
-    Committing --> Completed
-    Running --> Interrupted
-    Interrupted --> Queued
+    RetryWait --> Failed : retries exhausted
+    RetryWait --> Cancelled
+    Running --> Failed
     Running --> Cancelled
+    Running --> Interrupted
+    Running --> Verifying
     Verifying --> Failed
+    Verifying --> Conflict : destination changed on re-stat
+    Verifying --> Interrupted
+    Verifying --> BackingUp
+    BackingUp --> Failed : backup failed, overwrite stopped
+    BackingUp --> Committing
+    Committing --> Completed
     Committing --> Recovery
-    Failed --> Queued
+    Committing --> Interrupted
+    Recovery --> Completed
+    Recovery --> Failed
+    Interrupted --> Queued
+    Interrupted --> Recovery : crashed during replace
+    Interrupted --> Cancelled
+    Conflict --> Queued : user resolved
+    Conflict --> Cancelled
+    Failed --> Queued : manual retry

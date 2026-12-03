@@ -14,6 +14,9 @@
 | REQ-UI-001 | v0.1 | TASK-M01-010 | AT-UI-001 | 未着手 |
 | REQ-UI-002 | v0.1 | TASK-M01-011 | AT-UI-002 | 未着手 |
 | REQ-UI-003 | v0.1 | TASK-M01-012 | AT-UI-003 | 未着手 |
+| REQ-TR-002 | v0.1 | TASK-M01-013 | AT-TR-002 | 未着手 |
+| REQ-SEC-005 | v0.1 | TASK-M01-014 | AT-SEC-005 | 未着手 |
+| REQ-SEC-006 | v0.1 | TASK-M01-015 | AT-SEC-006 | 未着手 |
 | REQ-ENV2-001 | v0.2 | TASK-M02-001 | AT-ENV2-001 | 未着手 |
 | REQ-ENV2-002 | v0.2 | TASK-M02-002 | AT-ENV2-002 | 未着手 |
 | REQ-ENV2-003 | v0.2 | TASK-M02-003 | AT-ENV2-003 | 未着手 |
@@ -28,14 +31,16 @@
 | REQ-SEC-003 | v0.2 | TASK-M02-012 | AT-SEC-003 | 未着手 |
 | REQ-SEC-004 | v0.2 | TASK-M02-013 | AT-SEC-004 | 未着手 |
 | REQ-REL-001 | v0.2 | TASK-M02-014 | AT-REL-001 | 未着手 |
-| REQ-REL-002 | v0.2 | TASK-M02-015 | AT-REL-002 | 未着手 |
 | REQ-REL-003 | v0.2 | TASK-M02-016 | AT-REL-003 | 未着手 |
+| REQ-TR2-007 | v0.2 | TASK-M02-017 | AT-TR2-007 | 未着手 |
 | REQ-DIFF-001 | v0.3 | TASK-M03-001 | AT-DIFF-001 | 未着手 |
 | REQ-DIFF-002 | v0.3 | TASK-M03-002 | AT-DIFF-002 | 未着手 |
 | REQ-DIFF-003 | v0.3 | TASK-M03-003 | AT-DIFF-003 | 未着手 |
 | REQ-SYNC-001 | v0.3 | TASK-M03-004 | AT-SYNC-001 | 未着手 |
 | REQ-SYNC-002 | v0.3 | TASK-M03-005 | AT-SYNC-002 | 未着手 |
 | REQ-SYNC-003 | v0.3 | TASK-M03-006 | AT-SYNC-003 | 未着手 |
+| REQ-REL-002 | v0.3 | TASK-M03-007 | AT-REL-002 | 未着手 |
+| REQ-FS-005 | v0.3 | TASK-M03-008 | AT-FS-005 | 未着手 |
 | REQ-CON2-001 | v0.4 | TASK-M04-001 | AT-CON2-001 | 未着手 |
 | REQ-CON2-002 | v0.4 | TASK-M04-002 | AT-CON2-002 | 未着手 |
 | REQ-CON2-003 | v0.4 | TASK-M04-003 | AT-CON2-003 | 未着手 |
@@ -61,5 +66,38 @@
 | REQ-DEV-002 | v1.0 | TASK-M06-002 | AT-DEV-002 | 未着手 |
 | REQ-DEV-003 | v1.0 | TASK-M06-003 | AT-DEV-003 | 未着手 |
 | REQ-DEV-004 | v1.0 | TASK-M06-004 | AT-DEV-004 | 未着手 |
+| REQ-PERF-001 | v1.0 | TASK-M06-005 | AT-PERF-001 | 未着手 |
+| REQ-PERF-002 | v1.0 | TASK-M06-005 | AT-PERF-002 | 未着手 |
+| REQ-PERF-003 | v1.0 | TASK-M06-005 | AT-PERF-003 | 未着手 |
+| REQ-PERF-004 | v1.0 | TASK-M06-005 | AT-PERF-004 | 未着手 |
+| REQ-PERF-005 | v1.0 | TASK-M06-005 | AT-PERF-005 | 未着手 |
+| REQ-PERF-006 | v1.0 | TASK-M06-005 | AT-PERF-006 | 未着手 |
+| REQ-PERF-007 | v1.0 | TASK-M06-005 | AT-PERF-007 | 未着手 |
+| REQ-PERF-008 | v1.0 | TASK-M06-005 | AT-PERF-008 | 未着手 |
+| REQ-PERF-009 | v1.0 | TASK-M06-005 | AT-PERF-009 | 未着手 |
+| REQ-PERF-010 | v1.0 | TASK-M06-005 | AT-PERF-010 | 未着手 |
 
-設計参照：ENV/FS/CON/TR/DIFF/SYNCはarchitecture、UI/VIEWはui-design、SEC/RELはsecurity、DEV/OSはdevelopment-guide/test-plan。実装時に詳細設計ID・PR・証跡を追記。
+## v0.0 PoC 対応
+PoCは要件の実現性検証であり、v0.0では要件を完了扱いにしない。
+
+| PoCタスク | 関連要件 | 関連ADR | 状態 |
+|---|---|---|---|
+| TASK-M00-000 | REQ-DEV-002 | 0001, 0006 | 未着手 |
+| TASK-M00-001/002 | REQ-ENV-001, REQ-OS-001 | 0002 | 未着手 |
+| TASK-M00-003 | REQ-FS-001, REQ-PERF-003/008 | 0002 | 未着手 |
+| TASK-M00-004 | REQ-TR-001, REQ-PERF-007 | 0010 | 未着手 |
+| TASK-M00-005/006 | REQ-FS-003 | 0002 | 未着手 |
+| TASK-M00-007 | REQ-ENV-002, REQ-UI-003 | 0002 | 未着手 |
+| TASK-M00-008 | REQ-ENV-003 | 0003 | 未着手 |
+| TASK-M00-009 | REQ-ENV2-001, REQ-SEC-002 | 0003 | 未着手 |
+| TASK-M00-010 | REQ-ENV2-001/002, REQ-SEC-002 | 0003 | 未着手 |
+| TASK-M00-011 | REQ-TR2-001, REQ-TR2-007 | 0003 | 未着手 |
+| TASK-M00-012 | REQ-FS2-002 | 0003 | 未着手 |
+| TASK-M00-013 | REQ-TR2-004, REQ-TR-002 | 0007 | 未着手 |
+| TASK-M00-014 | REQ-PERF-001/006, REQ-DEV-001 | 0002 | 未着手 |
+| TASK-M00-015 | REQ-SEC-001 | 0005 | 未着手 |
+| TASK-M00-016 | REQ-SEC-001 | 0005 | 未着手 |
+| TASK-M00-017 | REQ-SEC-002 | 0008 | 未着手 |
+| TASK-M00-018 | REQ-TR2-005, REQ-DIFF-001 | 0009 | 未着手 |
+
+設計参照：ENV/FS/CON/TR/DIFF/SYNCはarchitecture、UI/VIEWはui-design、SEC/RELはsecurity、PERFはtest-plan、DEV/OSはdevelopment-guide/test-plan。実装時に詳細設計ID・PR・証跡を追記。

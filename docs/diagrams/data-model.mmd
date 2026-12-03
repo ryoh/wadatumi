@@ -1,5 +1,9 @@
 erDiagram
+ GROUPS ||--o{ PROFILES : contains
  PROFILES ||--o{ JOBS : owns
  JOBS ||--o{ HISTORY : records
+ JOBS ||--o{ BACKUPS : creates
  PROFILES ||--o{ BOOKMARKS : owns
+ PROFILES ||--o{ TRUST : verifies
  SYNC_PROFILES ||--o{ SYNC_BASELINE : tracks
+ PROFILES ||--o{ HASH_CACHE : caches

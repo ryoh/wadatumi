@@ -15,4 +15,8 @@
 | 共通 | tracing, tracing-subscriber, tracing-appender, thiserror, anyhow, rust-i18n, uuid, chrono | 必要性確認 |
 | テスト | proptest, criterion, testcontainers | Dockerと実機 |
 
+secrecyは採用（最終公開2024-10）。脆弱性報告または保守停止が判明した場合は代替を選定する。
+
+2026-12-03時点の版・ライセンス・保守状況はレビュー記録として、PoCでADR-0003/0005/0006に確定値を記録する（主な値：gpui-kit 0.12.0 Apache-2.0、suppaftp 13.1.0、russh 0.65.4 以上（RUSTSEC-2026-049x対応）、russh-sftp 4.0.0、rusqlite 0.43.0、keyring 4.2.0、encoding_rsはBSD-3-Clause表示が必要）。
+
 Rust stable、edition 2024候補、Cargo.lock固定。cargo deny/audit/aboutで推移依存・素材含め監査。MIT OR Apache-2.0。寛容型優先、例外は承認。
