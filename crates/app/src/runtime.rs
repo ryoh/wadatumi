@@ -90,6 +90,21 @@ pub fn spawn_dummy_job(runtime: &Handle, total: u64, step_cost: Duration) -> Job
     }
 }
 
+/// Runs `work` on Tokio's blocking pool and returns a receiver for its
+/// result. The receiver can be awaited from the GPUI executor.
+pub fn run_blocking<T, F>(runtime: &Handle, work: F) -> oneshot::Receiver<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    let (sender, receiver) = oneshot::channel();
+    drop(runtime.spawn_blocking(move || {
+        // The receiver may be gone if the caller lost interest.
+        let _ = sender.send(work());
+    }));
+    receiver
+}
+
 /// Keeps the current thread busy for `duration` to simulate CPU work such as
 /// hashing.
 fn busy_for(duration: Duration) {
@@ -106,7 +121,15 @@ mod tests {
 
     use wadatumi_core::job::JobOutcome;
 
-    use super::{PROGRESS_CHANNEL_CAPACITY, build_runtime, spawn_dummy_job};
+    use super::{PROGRESS_CHANNEL_CAPACITY, build_runtime, run_blocking, spawn_dummy_job};
+
+    #[test]
+    fn run_blocking_delivers_the_result() -> std::io::Result<()> {
+        let runtime = build_runtime()?;
+        let result = runtime.block_on(run_blocking(runtime.handle(), || 6 * 7));
+        assert_eq!(result, Ok(42));
+        Ok(())
+    }
 
     #[test]
     fn job_completes_and_progress_channel_closes() -> std::io::Result<()> {

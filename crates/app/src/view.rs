@@ -1,24 +1,31 @@
-//! Proof-of-concept root view (TASK-M00-001, TASK-M00-004).
+//! Proof-of-concept root view (TASK-M00-001, TASK-M00-003, TASK-M00-004).
 //!
-//! Shows the application name and version, a text input to check that typing
-//! stays responsive, and controls for a dummy background job. A UI-thread
-//! timer ticks every [`HEARTBEAT`] and records how late it fires; that delay
-//! is the time the event loop was blocked, i.e. the UI response latency.
+//! - A virtualized table of [`LISTING_SIZE`] synthetic entries with a filter
+//!   box; filter latency (keystroke to result) is shown as median and p95.
+//! - Controls for a dummy CPU-bound background job.
+//! - A UI-thread timer ticks every [`HEARTBEAT`] and records how late it
+//!   fires; that delay is the time the event loop was blocked.
 
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use gpui_kit::base::Disableable;
 use gpui_kit::component::button::{Button, ButtonVariants};
-use gpui_kit::component::input::{Input, InputState};
+use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::label::Label;
+use gpui_kit::component::table::{DataTable, TableState};
 use gpui_kit::{
-    AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Window, div,
+    AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Subscription, Window,
+    div,
 };
 use tokio::runtime::Handle;
 use wadatumi_core::job::{CancellationFlag, JobOutcome, Progress};
+use wadatumi_core::listing::Listing;
 
-use crate::runtime::spawn_dummy_job;
+use crate::file_table::FileTableDelegate;
+use crate::runtime::{run_blocking, spawn_dummy_job};
+use crate::sample_data::generate_entries;
 
 /// Interval of the UI heartbeat used to measure event-loop stalls.
 const HEARTBEAT: Duration = Duration::from_millis(16);
@@ -26,6 +33,10 @@ const HEARTBEAT: Duration = Duration::from_millis(16);
 const JOB_STEPS: u64 = 2_000;
 /// CPU time spent per step (total about 10 seconds).
 const JOB_STEP_COST: Duration = Duration::from_millis(5);
+/// Number of synthetic entries in the listing (REQ-PERF-003).
+const LISTING_SIZE: usize = 100_000;
+/// Seed of the synthetic listing, fixed for reproducible measurements.
+const LISTING_SEED: u64 = 0x5EED_2026;
 
 /// State of the dummy job as shown in the UI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,32 +47,75 @@ enum JobState {
 }
 
 /// Root view of the proof-of-concept window.
-#[derive(Debug)]
 pub struct RootView {
     runtime: Handle,
-    input: Entity<InputState>,
+    filter: Entity<InputState>,
+    table: Entity<TableState<FileTableDelegate>>,
     job_state: JobState,
     progress: Option<Progress>,
     cancel: Option<CancellationFlag>,
     dropped_updates: u64,
-    /// Largest heartbeat delay observed since the last job started.
+    /// Largest heartbeat delay observed since the last reset.
     max_ui_delay: Duration,
+    _subscriptions: Vec<Subscription>,
 }
 
 impl RootView {
-    /// Creates the view and starts the UI heartbeat.
+    /// Creates the view, starts the UI heartbeat and loads the listing in
+    /// the background.
     pub fn new(runtime: Handle, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let input = cx.new(|cx| InputState::new(window, cx));
+        let filter = cx.new(|cx| InputState::new(window, cx).placeholder("Filter by name"));
+        let delegate = FileTableDelegate::new(runtime.clone());
+        let table = cx.new(|cx| TableState::new(delegate, window, cx));
+
+        let subscriptions = vec![
+            cx.subscribe(&filter, |view, input, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    let text = input.read(cx).value().to_string();
+                    view.table
+                        .update(cx, |table, cx| table.delegate_mut().set_filter(text, cx));
+                }
+            }),
+            // Re-render the statistics whenever the table changes.
+            cx.observe(&table, |_, _, cx| cx.notify()),
+        ];
+
         Self::start_heartbeat(cx);
+        Self::load_listing(&runtime, &table, cx);
+
         Self {
             runtime,
-            input,
+            filter,
+            table,
             job_state: JobState::Idle,
             progress: None,
             cancel: None,
             dropped_updates: 0,
             max_ui_delay: Duration::ZERO,
+            _subscriptions: subscriptions,
         }
+    }
+
+    /// Generates the synthetic listing off the UI thread and installs it.
+    fn load_listing(
+        runtime: &Handle,
+        table: &Entity<TableState<FileTableDelegate>>,
+        cx: &mut Context<Self>,
+    ) {
+        let loaded = run_blocking(runtime, || {
+            let started = Instant::now();
+            let listing = Listing::new(generate_entries(LISTING_SIZE, LISTING_SEED));
+            (Arc::new(listing), started.elapsed())
+        });
+        let table = table.downgrade();
+        cx.spawn(async move |_, cx| {
+            if let Ok((listing, elapsed)) = loaded.await {
+                let _ = table.update(cx, |table, cx| {
+                    table.delegate_mut().set_listing(listing, elapsed, cx);
+                });
+            }
+        })
+        .detach();
     }
 
     /// Ticks every [`HEARTBEAT`] on the UI thread and records the lateness.
@@ -83,6 +137,11 @@ impl RootView {
             }
         })
         .detach();
+    }
+
+    fn reset_ui_delay(&mut self, cx: &mut Context<Self>) {
+        self.max_ui_delay = Duration::ZERO;
+        cx.notify();
     }
 
     fn start_job(&mut self, cx: &mut Context<Self>) {
@@ -134,7 +193,7 @@ impl RootView {
         }
     }
 
-    fn status_text(&self) -> String {
+    fn job_status_text(&self) -> String {
         let progress = self.progress.map_or_else(
             || "0%".to_owned(),
             |p| format!("{:.1}% ({}/{})", p.fraction() * 100.0, p.completed, p.total),
@@ -150,6 +209,37 @@ impl RootView {
             }
         }
     }
+
+    fn listing_status_text(&self, cx: &Context<Self>) -> String {
+        let delegate = self.table.read(cx).delegate();
+        let Some(total) = delegate.total() else {
+            return "Loading listing…".to_owned();
+        };
+        let metrics = delegate.metrics();
+        let filter = &metrics.filter;
+        format!(
+            "Rows {}/{} | load {} | first query {} | filter last {} median {} p95 {} max {} (n={}) | sort {} | superseded {}",
+            delegate.shown(),
+            total,
+            millis(metrics.load),
+            millis(metrics.initial_query),
+            millis(filter.last()),
+            millis(filter.median()),
+            millis(filter.p95()),
+            millis(filter.max()),
+            filter.len(),
+            millis(metrics.last_sort),
+            metrics.superseded,
+        )
+    }
+}
+
+/// Formats an optional duration in milliseconds, `-` when absent.
+fn millis(duration: Option<Duration>) -> String {
+    duration.map_or_else(
+        || "-".to_owned(),
+        |d| format!("{:.1} ms", d.as_secs_f64() * 1_000.0),
+    )
 }
 
 impl Render for RootView {
@@ -159,16 +249,19 @@ impl Render for RootView {
             .flex()
             .flex_col()
             .size_full()
-            .items_center()
-            .justify_center()
+            .p_2()
             .gap_2()
-            .child(Label::new(wadatumi_core::APP_NAME))
-            .child(Label::new(env!("CARGO_PKG_VERSION")))
-            .child(div().w_96().child(Input::new(&self.input)))
             .child(
                 div()
                     .flex()
+                    .flex_wrap()
+                    .items_center()
                     .gap_2()
+                    .child(Label::new(format!(
+                        "{} {}",
+                        wadatumi_core::APP_NAME,
+                        env!("CARGO_PKG_VERSION")
+                    )))
                     .child(
                         Button::new("start-job")
                             .primary()
@@ -181,16 +274,36 @@ impl Render for RootView {
                             .label("Cancel")
                             .disabled(!running)
                             .on_click(cx.listener(|view, _, _, cx| view.cancel_job(cx))),
+                    )
+                    .child(Label::new(self.job_status_text()))
+                    .child(Label::new(format!(
+                        "Dropped progress updates: {}",
+                        self.dropped_updates
+                    )))
+                    .child(Label::new(format!(
+                        "Max UI delay: {} ms",
+                        self.max_ui_delay.as_millis()
+                    )))
+                    .child(
+                        Button::new("reset-ui-delay")
+                            .label("Reset delay")
+                            .on_click(cx.listener(|view, _, _, cx| view.reset_ui_delay(cx))),
                     ),
             )
-            .child(Label::new(self.status_text()))
-            .child(Label::new(format!(
-                "Max UI delay: {} ms",
-                self.max_ui_delay.as_millis()
-            )))
-            .child(Label::new(format!(
-                "Dropped progress updates: {}",
-                self.dropped_updates
-            )))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(div().w_80().child(Input::new(&self.filter)))
+                    .child(Label::new(self.listing_status_text(cx))),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .w_full()
+                    .min_h_0()
+                    .child(DataTable::new(&self.table).stripe(true)),
+            )
     }
 }

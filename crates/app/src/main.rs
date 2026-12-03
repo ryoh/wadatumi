@@ -7,13 +7,20 @@
 //!
 //! Proof-of-concept stage B:
 //! - TASK-M00-001: open a window with GPUI Kit.
+//! - TASK-M00-003: a virtualized table of 100,000 entries with filtering.
 //! - TASK-M00-004: run a CPU-bound job on Tokio while the GUI stays
 //!   responsive, with bounded progress updates and cancellation.
 
+mod file_table;
+mod metrics;
 mod runtime;
+mod sample_data;
 mod view;
 
-use gpui_kit::{AppContext, WindowOptions, application, assets, init, open_window};
+use gpui_kit::{
+    AppContext, Bounds, WindowBounds, WindowOptions, application, assets, init, open_window, px,
+    size,
+};
 
 fn main() {
     // Composition root placeholder: protocol and infrastructure adapters are
@@ -35,7 +42,15 @@ fn main() {
     application().with_assets(assets::Assets).run(move |cx| {
         init(cx);
 
-        if let Err(error) = open_window(WindowOptions::default(), cx, |window, cx| {
+        let options = WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
+                None,
+                size(px(1200.), px(800.)),
+                cx,
+            ))),
+            ..WindowOptions::default()
+        };
+        if let Err(error) = open_window(options, cx, |window, cx| {
             cx.new(|cx| view::RootView::new(handle, window, cx))
         }) {
             report_fatal(&format!("failed to open the main window: {error}"));
