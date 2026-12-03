@@ -14,7 +14,7 @@
 
 | crate | 版 | 使用crate | 必要性 | ライセンス | 保守状況 | 脆弱性 | build.rs / proc macro / native | 承認 |
 |---|---|---|---|---|---|---|---|---|
-| gpui-kit | =0.12.0（features: gpui-pre, component, assets, x11。default-features無効） | wadatumi-app のみ（deny.toml bansで強制） | GUI（ADR 0002） | Apache-2.0 | 2026-11-30公開、活発（ただし破壊的変更が頻繁なため完全固定） | advisories：段階B内で確認（サンドボックス外実行） | 推移依存807（全OS分）。build.rs・proc macro多数、macOSでcbindgen、Windowsでは MSVC・CMake 必須 | 段階B承認（2026-12-03） |
+| gpui-kit | =0.12.0（features: gpui-pre, component, assets, x11。default-features無効） | wadatumi-app のみ（deny.toml bansで強制） | GUI（ADR 0002） | Apache-2.0 | 2026-11-30公開、活発（ただし破壊的変更が頻繁なため完全固定） | 脆弱性0件、保守終了8件（下記、ignore承認済み） | 推移依存807（全OS分）。build.rs・proc macro多数、macOSでcbindgen、Windowsでは MSVC・CMake 必須 | 段階B承認（2026-12-03） |
 
 ### gpui-kit 推移依存で許可外だったライセンス（2026-12-03 承認済み）
 | ライセンス | crate | 経路 | 配布物への含有 | 扱い |
@@ -26,3 +26,17 @@
 | CC0-1.0 | notify | gpui-component | あり（全OS） | 許可一覧へ追加 |
 | CC0-1.0 | tiny-keccak | Linux xim 経由の proc macro | なし（ビルド時のみ） | 許可一覧へ追加 |
 | BSL-1.0 | xxhash-rust | notify 経由 | あり | 許可一覧へ追加 |
+
+### gpui-kit 推移依存の保守終了勧告（2026-12-03 承認、deny.toml ignore）
+脆弱性勧告は0件。以下は保守終了（unmaintained）のみで、上流に安全な更新がない。gpui-kit 更新ごとに再確認し、不要になった項目を外す。
+
+| 勧告 | crate | 経路 | 推奨代替 |
+|---|---|---|---|
+| RUSTSEC-2024-0384 | instant | gpui-base / gpui-component | web-time |
+| RUSTSEC-2024-0436 | paste | gpui-component | pastey |
+| RUSTSEC-2025-0134 | rustls-pemfile | gpui-kit-assets（gpui-pre-reqwest） | rustls-pki-types |
+| RUSTSEC-2026-0192 | ttf-parser | gpui-pre / cosmic-text | skrifa |
+| RUSTSEC-2026-0370 | zvariant | zbus 5（Linux） | zbus 6 |
+| RUSTSEC-2026-0371 | zbus_names | zbus 5（Linux） | zbus 6 |
+| RUSTSEC-2026-0372 | zvariant_derive | zbus 5（Linux） | zbus 6 |
+| RUSTSEC-2026-0543 | chrono | gpui-pre | jiff / time（自前コードはjiffを使用） |

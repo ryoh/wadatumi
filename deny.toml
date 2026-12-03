@@ -10,7 +10,19 @@ all-features = true
 unmaintained = "all"
 unsound = "all"
 yanked = "deny"
-ignore = []
+# Unmaintained crates pulled in transitively by gpui-kit =0.12.0 with no safe
+# upgrade available on our side. Approved 2026-12-03; re-check on every
+# gpui-kit update and remove entries that no longer apply.
+ignore = [
+    { id = "RUSTSEC-2024-0384", reason = "instant: transitive via gpui-base/gpui-component (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2024-0436", reason = "paste: transitive via gpui-component (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2025-0134", reason = "rustls-pemfile: transitive via gpui-kit-assets (gpui-pre-reqwest), no upgrade available" },
+    { id = "RUSTSEC-2026-0192", reason = "ttf-parser: transitive via gpui-pre/cosmic-text (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2026-0370", reason = "zvariant: transitive via zbus 5 on Linux (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2026-0371", reason = "zbus_names: transitive via zbus 5 on Linux (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: transitive via zbus 5 on Linux (gpui-kit), no upgrade available" },
+    { id = "RUSTSEC-2026-0543", reason = "chrono: transitive via gpui-pre (gpui-kit), no upgrade available; not used by our own code (use jiff)" },
+]
 
 [licenses]
 # Permissive licenses only. Exceptions are approved individually (ADR 0006).

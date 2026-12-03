@@ -12,7 +12,7 @@
 | ファイル | ignore, globset, walkdir, notify, filetime, encoding_rs, image, infer, tempfile | 必要なものだけ |
 | 安全性 | keyring, argon2, aes-gcm, zeroize, secrecy, getrandom, rustls-native-certs | OSバックエンドと乱数 |
 | OS | directories, windows, rustix, rfd, open, notify-rust | GPUI標準優先 |
-| 共通 | tracing, tracing-subscriber, tracing-appender, thiserror, anyhow, rust-i18n, uuid, chrono | 必要性確認 |
+| 共通 | tracing, tracing-subscriber, tracing-appender, thiserror, anyhow, rust-i18n, uuid, jiff | 必要性確認。日時はjiff（chronoはRUSTSEC-2026-0543で保守終了のため不採用、2026-12-03） |
 | テスト | proptest, criterion, testcontainers | Dockerと実機 |
 
 secrecyは採用（最終公開2024-10）。脆弱性報告または保守停止が判明した場合は代替を選定する。
