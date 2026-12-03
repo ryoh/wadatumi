@@ -1,8 +1,10 @@
-//! Proof-of-concept root view (TASK-M00-001, TASK-M00-003, TASK-M00-004).
+//! Proof-of-concept root view (TASK-M00-001, -003, -004, -007).
 //!
 //! - A virtualized table of [`LISTING_SIZE`] synthetic entries with a filter
 //!   box; filter latency (keystroke to result) is shown as median and p95.
 //! - Controls for a dummy CPU-bound background job.
+//! - A single-line filter and a multi-line notes field for checking Japanese
+//!   IME composition, with the committed text echoed outside the inputs.
 //! - A UI-thread timer ticks every [`HEARTBEAT`] and records how late it
 //!   fires; that delay is the time the event loop was blocked.
 
@@ -12,7 +14,7 @@ use std::time::{Duration, Instant};
 
 use gpui_kit::base::Disableable;
 use gpui_kit::component::button::{Button, ButtonVariants};
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::label::Label;
 use gpui_kit::component::table::{DataTable, TableState};
 use gpui_kit::{
@@ -50,6 +52,9 @@ enum JobState {
 pub struct RootView {
     runtime: Handle,
     filter: Entity<InputState>,
+    /// Multi-line input used to check IME composition at different caret
+    /// positions (TASK-M00-007).
+    notes: Entity<TextareaState>,
     table: Entity<TableState<FileTableDelegate>>,
     job_state: JobState,
     progress: Option<Progress>,
@@ -65,6 +70,11 @@ impl RootView {
     /// the background.
     pub fn new(runtime: Handle, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let filter = cx.new(|cx| InputState::new(window, cx).placeholder("Filter by name"));
+        let notes = cx.new(|cx| {
+            TextareaState::new(window, cx)
+                .rows(8)
+                .placeholder("IME test: type Japanese on several lines")
+        });
         let delegate = FileTableDelegate::new(runtime.clone());
         let table = cx.new(|cx| TableState::new(delegate, window, cx));
 
@@ -78,6 +88,8 @@ impl RootView {
             }),
             // Re-render the statistics whenever the table changes.
             cx.observe(&table, |_, _, cx| cx.notify()),
+            // Re-render the committed-text echo whenever the notes change.
+            cx.observe(&notes, |_, _, cx| cx.notify()),
         ];
 
         Self::start_heartbeat(cx);
@@ -86,6 +98,7 @@ impl RootView {
         Self {
             runtime,
             filter,
+            notes,
             table,
             job_state: JobState::Idle,
             progress: None,
@@ -234,6 +247,23 @@ impl RootView {
     }
 }
 
+/// Describes committed text for the IME check: character count, line count
+/// and the text itself (truncated), so a commit is visible outside the input.
+fn committed_text_summary(label: &str, text: &str) -> String {
+    const PREVIEW_CHARS: usize = 40;
+    let chars = text.chars().count();
+    let lines = text.lines().count().max(usize::from(!text.is_empty()));
+    let mut preview: String = text
+        .chars()
+        .take(PREVIEW_CHARS)
+        .map(|c| if c == '\n' { '⏎' } else { c })
+        .collect();
+    if chars > PREVIEW_CHARS {
+        preview.push('…');
+    }
+    format!("{label}: {chars} chars, {lines} lines \"{preview}\"")
+}
+
 /// Formats an optional duration in milliseconds, `-` when absent.
 fn millis(duration: Option<Duration>) -> String {
     duration.map_or_else(
@@ -300,10 +330,64 @@ impl Render for RootView {
             )
             .child(
                 div()
+                    .flex()
                     .flex_1()
                     .w_full()
                     .min_h_0()
-                    .child(DataTable::new(&self.table).stripe(true)),
+                    .gap_2()
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .child(DataTable::new(&self.table).stripe(true)),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .w_80()
+                            .gap_2()
+                            .child(Label::new("IME test (TASK-M00-007)"))
+                            .child(Textarea::new(&self.notes))
+                            .child(Label::new(committed_text_summary(
+                                "Notes",
+                                &self.notes.read(cx).value(),
+                            )))
+                            .child(Label::new(committed_text_summary(
+                                "Filter",
+                                &self.filter.read(cx).value(),
+                            ))),
+                    ),
             )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::committed_text_summary;
+
+    #[test]
+    fn empty_text_has_no_lines() {
+        assert_eq!(
+            committed_text_summary("Notes", ""),
+            "Notes: 0 chars, 0 lines \"\""
+        );
+    }
+
+    #[test]
+    fn counts_characters_not_bytes_and_marks_newlines() {
+        assert_eq!(
+            committed_text_summary("Notes", "日本語\n入力"),
+            "Notes: 6 chars, 2 lines \"日本語⏎入力\""
+        );
+    }
+
+    #[test]
+    fn long_text_is_truncated() {
+        let text = "あ".repeat(45);
+        let summary = committed_text_summary("Filter", &text);
+        assert!(summary.starts_with("Filter: 45 chars, 1 lines"));
+        assert!(summary.ends_with("…\""));
     }
 }
