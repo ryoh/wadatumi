@@ -323,6 +323,13 @@ impl Render for RootView {
                         Button::new("reset-ui-delay")
                             .label("Reset delay")
                             .on_click(cx.listener(|view, _, _, cx| view.reset_ui_delay(cx))),
+                    )
+                    .child(
+                        // Window managers without server-side decorations
+                        // (e.g. WSLg) show no close button: offer one here.
+                        Button::new("quit")
+                            .label("Quit")
+                            .on_click(|_, _, cx| cx.quit()),
                     ),
             )
             .child(

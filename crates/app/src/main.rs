@@ -43,6 +43,15 @@ fn main() {
     application().with_assets(assets::Assets).run(move |cx| {
         init(cx);
 
+        // GPUI Kit leaves quitting to the application: quit when the last
+        // window closes so that no background process is left behind.
+        cx.on_window_closed(|cx, _| {
+            if cx.windows().is_empty() {
+                cx.quit();
+            }
+        })
+        .detach();
+
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(
                 None,
