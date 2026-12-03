@@ -23,12 +23,22 @@ allow = [
     "ISC",
     "Zlib",
     "Unicode-3.0",
+    # Approved 2026-12-03 (gpui-kit dependency review).
+    "0BSD",
+    "BSL-1.0",
+    "CC0-1.0",
 ]
 confidence-threshold = 0.93
 # The allow list is policy, not a record of current use; do not warn about
 # licenses that no dependency uses yet.
 unused-allowed-license = "allow"
-exceptions = []
+# MPL-2.0 (file-level copyleft) is allowed only for these crates, used
+# unmodified; approved 2026-12-03 (gpui-kit dependency review).
+exceptions = [
+    { crate = "cbindgen", allow = ["MPL-2.0"] },
+    { crate = "dwrote", allow = ["MPL-2.0"] },
+    { crate = "option-ext", allow = ["MPL-2.0"] },
+]
 
 [licenses.private]
 ignore = true
@@ -44,6 +54,8 @@ deny = [
     { crate = "wadatumi-protocols", wrappers = ["wadatumi-app"] },
     { crate = "wadatumi-infrastructure", wrappers = ["wadatumi-app"] },
     { crate = "wadatumi-core", wrappers = ["wadatumi-app", "wadatumi-protocols", "wadatumi-infrastructure"] },
+    # The GUI stack may only be used by the app crate (ADR 0001, ADR 0002).
+    { crate = "gpui-kit", wrappers = ["wadatumi-app"] },
 ]
 
 [sources]
