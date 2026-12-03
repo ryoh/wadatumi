@@ -1,0 +1,5 @@
+# Auxiliary development tools pinned with mise. The Rust toolchain itself is
+# pinned in rust-toolchain.toml. Update versions only with user approval.
+[tools]
+cargo-deny = "0.22.2"
+cargo-audit = "0.23.0"
